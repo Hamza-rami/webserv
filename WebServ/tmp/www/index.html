@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Webserv Test Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<div class="max-w-6xl mx-auto p-10">
+
+<h1 class="text-4xl font-bold mb-2">🚀 Webserv Test Dashboard</h1>
+<p class="text-gray-600 mb-8">Use this page to verify all required HTTP features of your Webserv project.</p>
+
+<!-- GET TEST -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+<h2 class="text-2xl font-semibold mb-4">GET Requests</h2>
+
+<div class="space-x-4">
+<a href="/files/test.txt" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Open test.txt</a>
+<a href="/files/melanie magdalena KpBAYMNf9Tw unsplash.jpg" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Open image</a>
+<a href="/files/video.mp4" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Open video</a>
+</div>
+
+</div>
+
+<!-- DIRECTORY LISTING -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+<h2 class="text-2xl font-semibold mb-4">Directory Listing</h2>
+
+<a href="/uploades/" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
+Open Directory
+</a>
+
+</div>
+
+<!-- ERROR TEST -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+<h2 class="text-2xl font-semibold mb-4">Error Pages</h2>
+
+<a href="/file_that_does_not_exist"
+class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+Trigger 404 </a>
+
+</div>
+
+<!-- CGI -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+<h2 class="text-2xl font-semibold mb-4">CGI Scripts</h2>
+
+<div class="space-x-4">
+<a href="/cgi-bin/hello.py"
+class="px-4 py-2 bg-purple-500 text-white rounded hover:bg-purple-600">
+Run Python CGI
+</a>
+
+<a href="/cgi-bin/test.php"
+class="px-4 py-2 bg-purple-500 text-white rounded hover:bg-purple-600">
+Run PHP CGI </a>
+
+</div>
+
+</div>
+
+<!-- POST FORM -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+
+<h2 class="text-2xl font-semibold mb-4">POST Request</h2>
+
+<form action="/uploades/post1.txt" method="POST" class="space-y-4">
+
+<input
+type="text"
+name="username"
+placeholder="Enter your name"
+class="border p-2 rounded w-full"
+/>
+
+<textarea
+name="message"
+placeholder="Write a message"
+class="border p-2 rounded w-full"
+></textarea>
+
+<button
+type="submit"
+class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+Send POST </button>
+
+</form>
+
+</div>
+
+<!-- FILE UPLOAD -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+
+<h2 class="text-2xl font-semibold mb-4">File Upload</h2>
+
+<form
+action="/uploades/"
+method="POST"
+enctype="multipart/form-data"
+class="space-y-4">
+
+<input type="file" name="file" class="border p-2 rounded w-full"/>
+
+<button
+type="submit"
+class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+Upload File </button>
+
+</form>
+
+</div>
+
+<!-- DELETE -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+
+<h2 class="text-2xl font-semibold mb-4">DELETE Request</h2>
+
+<div class="flex gap-4">
+
+<input
+id="deleteFile"
+placeholder="filename to delete"
+class="border p-2 rounded flex-1"
+/>
+
+<button
+onclick="deleteFile()"
+class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+Delete File </button>
+
+</div>
+
+</div>
+
+<!-- LARGE FILE -->
+
+<div class="bg-white p-6 rounded-xl shadow mb-6">
+
+<h2 class="text-2xl font-semibold mb-4">Large File Test</h2>
+
+<a href="/bigfile.bin"
+class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-black">
+Download Large File </a>
+
+</div>
+
+</div>
+
+<script>
+
+function deleteFile()
+{
+const filename = document.getElementById("deleteFile").value;
+
+fetch("/files/" + filename, { method: "DELETE" })
+.then(res => res.text())
+.then(data => alert(data))
+.catch(err => alert("Error deleting file"));
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Webserv - 1337 School HTTP Server Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        
+
+        :root {
+            --primary: #6366f1;
+            --accent: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #0f172a;
+            --light: #f1f5f9;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e293b 50%, #0f172a 100%);
+            color: var(--light);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(99, 102, 241, 0.03) 25%, rgba(99, 102, 241, 0.03) 26%, transparent 27%, transparent 74%, rgba(99, 102, 241, 0.03) 75%, rgba(99, 102, 241, 0.03) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(99, 102, 241, 0.03) 25%, rgba(99, 102, 241, 0.03) 26%, transparent 27%, transparent 74%, rgba(99, 102, 241, 0.03) 75%, rgba(99, 102, 241, 0.03) 76%, transparent 77%, transparent);
+            background-size: 80px 80px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #ec4899, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+            transform: translateY(-8px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            padding: 12px 28px;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        .input-field {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: var(--light);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .response-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #cbd5e1;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+
+        .response-success {
+            color: var(--success);
+        }
+
+        .response-error {
+            color: var(--error);
+        }
+
+        .response-info {
+            color: var(--primary);
+        }
+        
+
+        .method-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .method-get {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .method-post {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .method-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(99, 102, 241, 0.05);
+            width: fit-content;
+        }
+
+        .section {
+            padding: 80px 0;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-box {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .code-keyword { color: #c4b5fd; }
+        .code-string { color: #86efac; }
+        .code-number { color: #fbbf24; }
+        .code-comment { color: #64748b; }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .nav-link {
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .test-tab {
+            padding: 12px 20px;
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: var(--light);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .test-tab.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .test-content {
+            display: none;
+        }
+
+        .test-content.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            transition: width 0.3s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .status-info {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 40;
+        }
+
+        .scroll-indicator:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="content">
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b border-slate-700/50 bg-gradient-to-b from-slate-900/80 to-transparent">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="text-2xl font-black gradient-text mono">WEBSERV</div>
+                <div class="hidden md:flex gap-8">
+                    <a href="#project" class="text-sm nav-link">Project</a>
+                    <a href="#features" class="text-sm nav-link">Features</a>
+                    <a href="#testing" class="text-sm nav-link">Testing</a>
+                    <a href="#team" class="text-sm nav-link">Team</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="section pt-32 pb-16 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center reveal">
+                    <div class="badge mb-6 justify-center">
+                        🎓 1337 School Project | C++98
+                    </div>
+                    <h1 class="text-7xl lg:text-8xl font-black mb-6 leading-tight">
+                        <span class="gradient-text">WEBSERV</span>
+                    </h1>
+                    <p class="text-2xl text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
+                        A high-performance HTTP/1.0 server built from scratch in C++98. Non-blocking I/O, CGI execution, and production-ready reliability.
+                    </p>
+                    <div class="flex gap-4 justify-center flex-wrap">
+                        <button class="btn-primary">🚀 Start Testing</button>
+                        <button class="btn-secondary">📖 Documentation</button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <!-- <div class="grid md:grid-cols-4 gap-6 mt-20 reveal" style="animation-delay: 200ms;">
+                    <div class="stat-box">
+                        <div class="stat-number">3</div>
+                        <div class="text-gray-400 text-sm font-bold uppercase">Developers</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">3</div>
+                        <div class="text-gray-400 text-sm font-bold uppercase">HTTP Methods</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">125%</div>
+                        <div class="text-gray-400 text-sm font-bold uppercase">Evaluation</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">&lt;10ms</div>
+                        <div class="text-gray-400 text-sm font-bold uppercase">Response Time</div>
+                    </div>
+                </div> -->
+            </div>
+        </section>
+
+        <!-- Project Overview -->
+        <section id="project" class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-16 gradient-text">Project Overview</h2>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <h3 class="text-3xl font-bold mb-6 text-slate-100">What is Webserv?</h3>
+                        <p class="text-gray-300 mb-6 leading-relaxed">
+                            Webserv is a complete HTTP/1.0 server implementation built entirely from scratch in C++98. It handles concurrent connections using non-blocking I/O (kqueue/select), executes CGI scripts, and serves static content with industrial-grade reliability.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="text-success font-bold">✓</span>
+                                <span class="text-gray-300"><strong>Full HTTP/1.0 Support:</strong> GET, POST, DELETE methods with proper headers</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-success font-bold">✓</span>
+                                <span class="text-gray-300"><strong>Non-Blocking I/O:</strong> kqueue on BSD/macOS, select on Linux for high performance</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-success font-bold">✓</span>
+                                <span class="text-gray-300"><strong>CGI Execution:</strong> Run PHP, Python, and other scripts dynamically</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-success font-bold">✓</span>
+                                <span class="text-gray-300"><strong>Virtual Hosts:</strong> Host multiple domains on one server</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-success font-bold">✓</span>
+                                <span class="text-gray-300"><strong>File Upload Support:</strong> Multipart form data handling</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card neon-border reveal" style="animation-delay: 200ms;">
+                        <h3 class="text-xl font-bold mb-6 text-slate-100">Configuration Example</h3>
+                        <div class="code-block">
+                            <div><span class="code-keyword">server</span> {</div>
+                            <div class="ml-4"><span class="code-keyword">listen</span> <span class="code-number">2020</span>;</div>
+                            <div class="ml-4"><span class="code-keyword">server_name</span> <span class="code-string">webserv.v2/1.0</span>;</div>
+                            <div class="ml-4"><span class="code-keyword">root</span> <span class="code-string">/tmp/www/</span>;</div>
+                            <div class="ml-4"><span class="code-keyword">client_max_body_size</span> <span class="code-number">10M</span>;</div>
+                            <div>&nbsp;</div>
+                            <div class="ml-4"><span class="code-keyword">location</span> <span class="code-string">/</span> {</div>
+                                <div class="ml-8"><span class="code-keyword">methods</span> <span class="text-success">GET POST DELETE</span>;</div>
+                            <div class="ml-8"><span class="code-keyword">autoindex</span> <span class="code-string">on</span>;</div>
+                            <div class="ml-8"><span class="code-keyword">index</span> <span class="text-success">index_new.html</span>;</div>
+                            <div class="ml-4">}</div>
+                            <div>}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="features" class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-16 gradient-text">Core Features</h2>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="glass-card reveal">
+                        <div class="feature-icon">⚡</div>
+                        <h3 class="text-xl font-bold mb-3">Non-Blocking I/O</h3>
+                        <p class="text-gray-300 text-sm">
+                            Handles thousands of concurrent connections with kqueue/select multiplexing for maximum efficiency.
+                        </p>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 100ms;">
+                        <div class="feature-icon">🌐</div>
+                        <h3 class="text-xl font-bold mb-3">HTTP/1.0 Compliant</h3>
+                        <p class="text-gray-300 text-sm">
+                            Full support for GET, POST, and DELETE methods with proper status codes and headers.
+                        </p>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 200ms;">
+                        <div class="feature-icon">🔧</div>
+                        <h3 class="text-xl font-bold mb-3">CGI Support</h3>
+                        <p class="text-gray-300 text-sm">
+                            Execute dynamic scripts with full environment passing and output streaming.
+                        </p>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 300ms;">
+                        <div class="feature-icon">📁</div>
+                        <h3 class="text-xl font-bold mb-3">Static Content</h3>
+                        <p class="text-gray-300 text-sm">
+                            Serve HTML, CSS, JavaScript, and other static files with proper MIME types.
+                        </p>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 400ms;">
+                        <div class="feature-icon">📤</div>
+                        <h3 class="text-xl font-bold mb-3">File Upload</h3>
+                        <p class="text-gray-300 text-sm">
+                            Handle multipart form data and large file uploads with streaming support.
+                        </p>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 500ms;">
+                        <div class="feature-icon">⚙️</div>
+                        <h3 class="text-xl font-bold mb-3">Config Files</h3>
+                        <p class="text-gray-300 text-sm">
+                            Nginx-like configuration syntax for flexible server setup and management.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Testing Section -->
+        <section id="testing" class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-6 gradient-text">Live Testing</h2>
+                <p class="text-gray-300 text-xl mb-16 max-w-2xl">
+                    Test all HTTP methods directly in your browser.
+                </p>
+
+                <!-- Server Configuration -->
+                <div class="glass-card mb-12 reveal">
+                    <h3 class="text-2xl font-bold mb-6 text-slate-100">Server Configuration</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-300 mb-2">Server URL</label>
+                            <input type="text" id="baseUrl" class="input-field w-full mono" placeholder="http://127.0.0.2:2020" value="http://127.0.0.2:2020" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-300 mb-2">API Endpoint</label>
+                            <input type="text" id="apiPath" class="input-field w-full mono" placeholder="/tmp/www" value="/tmp/www" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test Tabs -->
+                <div class="flex gap-4 mb-8 flex-wrap reveal" style="animation-delay: 100ms;">
+                    <button class="test-tab active" onclick="switchTab(event, 'get')">
+                        <span class="method-badge method-get">GET</span> Fetch Data
+                    </button>
+                    <button class="test-tab" onclick="switchTab(event, 'post')">
+                        <span class="method-badge method-post">POST</span> Create Data
+                    </button>
+                    <button class="test-tab" onclick="switchTab(event, 'delete')">
+                        <span class="method-badge method-delete">DELETE</span> Delete Data
+                    </button>
+                </div>
+
+                <!-- GET Test -->
+                <div id="get" class="test-content active reveal" style="animation-delay: 200ms;">
+                    <div class="space-y-8">
+                        <!-- Standard GET Test -->
+                        <div class="grid lg:grid-cols-2 gap-8">
+                            <div class="glass-card">
+                                <h3 class="text-xl font-bold mb-6 text-slate-100 flex items-center gap-2">
+                                    <span class="method-badge method-get">GET</span> Fetch Data
+                                </h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-300 mb-2">Query Parameter</label>
+                                        <input type="text" id="getParam" class="input-field w-full mono" placeholder="page=1&limit=10" value="/hello.py?page=1" />
+                                    </div>
+                                    <button id="getBtn" class="btn-success w-full">🚀 Send GET Request</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-300 mb-2">Response</label>
+                                <div id="getResponse" class="response-box">
+                                    <!-- <span class="response-info">Waiting for request...</span> -->
+                                     <iframe id="responseFrame" name="responseFrame" class="w-full h-64 bg-slate-200 border-none rounded-lg"></iframe>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Gallery GET Test -->
+                        <div class="glass-card">
+                            <h3 class="text-xl font-bold mb-6 text-slate-100 flex items-center gap-2">
+                                <span class="method-badge method-get">GET</span> Fetch Image Gallery (10 Images)
+                            </h3>
+                            <p class="text-gray-300 text-sm mb-6">
+                                Click the button below to fetch and display 10 images from your server concurrently. This tests the server's ability to handle multiple simultaneous GET requests.
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">Image Endpoint</label>
+                                    <input type="text" id="imageEndpoint" class="input-field w-full mono" placeholder="/files/melanie magdalena KpBAYMNf9Tw unsplash.jpg" value="/files/melanie magdalena KpBAYMNf9Tw unsplash.jpg" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">Fetch Image Button</label>
+                                    <button id="getImagesBtn" class="btn-success h-fit">📸 Fetch 10 Images</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-300 mb-2">Image Gallery</label>
+                                <div id="imageGallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 bg-slate-900/50 rounded-lg p-6 min-h-96">
+                                    <p class="col-span-full text-gray-400 text-center py-12">Click "Fetch 10 Images" to load images...</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-bold text-gray-300 mb-2">Request Statistics</label>
+                                <div class="grid grid-cols-3 gap-4 text-center">
+                                    <div class="bg-slate-800/50 rounded p-3">
+                                        <div class="text-2xl font-bold text-success" id="successCount">0</div>
+                                        <div class="text-xs text-gray-400">Successful</div>
+                                    </div>
+                                    <div class="bg-slate-800/50 rounded p-3">
+                                        <div class="text-2xl font-bold text-error" id="errorCount">0</div>
+                                        <div class="text-xs text-gray-400">Failed</div>
+                                    </div>
+                                    <div class="bg-slate-800/50 rounded p-3">
+                                        <div class="text-2xl font-bold text-primary" id="totalCount">0</div>
+                                        <div class="text-xs text-gray-400">Total</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="postBridgeForm" method="POST" target="responseFrame1" class="hidden">
+                    <input type="hidden" name="text" id="bridgeContent">
+                </form>
+
+                <div id="post" class="test-content">
+
+                    <!-- TOP SECTION -->
+                    <div class="grid lg:grid-cols-2 gap-8">
+
+                        <!-- LEFT -->
+                        <div class="glass-card">
+                            <h3 class="text-xl font-bold mb-6 text-slate-100 flex items-center gap-2">
+                                <span class="method-badge method-post">POST</span>
+                                Create File
+                            </h3>
+
+                            <div class="space-y-4">
+
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">
+                                        Desired Filename
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="postFilename"
+                                        value="data.json"
+                                        class="input-field w-full mono"
+                                        placeholder="data.json or note.txt"
+                                        value="output.txt">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">
+                                        File Content
+                                    </label>
+
+                                    <textarea
+                                        id="postBody"
+                                        class="input-field w-full mono"
+                                        rows="6">{"name": "John Doe","age": 30,"isEmployee": true,"skills": ["JavaScript", "Python", "SQL"]}
+                                    </textarea>
+                                </div>
+
+                                <button id="postBtn" class="btn-primary w-full">
+                                    📤 Create & Save File
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <!-- RIGHT -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-300 mb-2">
+                                Server Response
+                            </label>
+
+                            <div class="response-box p-0 overflow-hidden bg-slate-900 border border-slate-700 rounded-xl shadow-2xl">
+                                <iframe
+                                    id="responseFrame1"
+                                    name="responseFrame1"
+                                    class="w-full h-80 bg-slate-200 border-none rounded-xl">
+                                </iframe>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- IMAGE UPLOAD -->
+                    <div class="glass-card mt-8">
+
+                        <form
+                            id="imageUploadForm"
+                            method="POST"
+                            action="/uploades/"
+                            enctype="multipart/form-data"
+                            target="responseFrame1">
+
+                            <h3 class="text-xl font-bold mb-6 text-slate-100 flex items-center gap-2">
+                                <span class="method-badge method-post">POST</span>
+                                Upload Image
+                            </h3>
+
+                            <div class="space-y-6">
+
+                                <!-- CUSTOM FILE INPUT -->
+                                <label
+                                    for="imageInput"
+                                    class="group relative flex flex-col items-center justify-center w-full p-10 border-2 border-dashed border-indigo-500/40 rounded-2xl cursor-pointer bg-slate-800/40 hover:bg-slate-800/70 hover:border-indigo-400 transition-all duration-300">
+
+                                    <div class="text-5xl mb-4 transition-transform duration-300 group-hover:scale-110">
+                                        🖼️
+                                    </div>
+
+                                    <p class="text-lg font-semibold text-slate-200">
+                                        Drag & Drop your image here
+                                    </p>
+
+                                    <p class="text-sm text-slate-400 mt-2">
+                                        or click to browse files
+                                    </p>
+
+                                    <p class="text-xs text-slate-500 mt-3">
+                                        PNG, JPG, GIF supported
+                                    </p>
+
+                                    <input
+                                        type="file"
+                                        name="image"
+                                        id="imageInput"
+                                        accept="image/*"
+                                        class="hidden">
+                                </label>
+
+                                <!-- PREVIEW -->
+                                <div
+                                    id="imagePreview"
+                                    class="hidden rounded-xl overflow-hidden border border-slate-700 bg-slate-900/40 p-4">
+
+                                    <img
+                                        id="previewImg"
+                                        class="max-h-72 mx-auto rounded-xl shadow-lg">
+                                </div>
+
+                                <!-- BUTTON -->
+                                <button
+                                    type="submit"
+                                    class="btn-primary w-full py-3 text-lg">
+                                    🚀 Upload Image
+                                </button>
+
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+                <!-- DELETE Test -->
+                <form id="deleteBridgeForm" method="POST" target="responseFrame2" class="hidden">
+                    <input type="hidden" name="filename" id="bridgeDelFile">
+                    <input type="hidden" name="folder" id="bridgeDelFolder">
+                </form>
+
+                <div id="delete" class="test-content">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <div class="glass-card">
+                            <h3 class="text-xl font-bold mb-6 text-slate-100 flex items-center gap-2">
+                                <span class="method-badge method-delete">DELETE</span> Remove File
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">Folder Path</label>
+                                    <input type="text" id="deleteFolder" class="input-field w-full mono" placeholder="uploades" value="uploades" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-300 mb-2">Filename</label>
+                                    <input type="text" id="deleteId" class="input-field w-full mono" placeholder="output.txt" value="output.txt" />
+                                </div>
+                                <button id="deleteBtn" class="btn-primary w-full bg-red-600 hover:bg-red-700">🗑️ Confirm Delete</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-300 mb-2">Server Response</label>
+                            <div class="response-box p-0 overflow-hidden bg-slate-900 border border-slate-700">
+                                <iframe id="responseFrame2" name="responseFrame2" class="w-full h-64 bg-slate-200 border-none rounded-lg"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request History -->
+                <div class="glass-card mt-12 reveal" style="animation-delay: 300ms;">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-slate-100">📊 Request History</h3>
+                        <button id="clearHistory" class="btn-secondary text-sm">Clear</button>
+                    </div>
+                    <div id="requestHistory" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-gray-400 text-center py-8">No requests yet. Start testing to see history.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture -->
+        <section class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-16 gradient-text">Architecture</h2>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="glass-card reveal">
+                        <h3 class="text-xl font-bold mb-4 text-slate-100">I/O Model</h3>
+                        <p class="text-gray-300 text-sm mb-4">
+                            Non-blocking sockets with event multiplexing (kqueue/select)
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li>✓ Single-threaded design</li>
+                            <li>✓ Zero context switching</li>
+                            <li>✓ Minimal memory overhead</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 100ms;">
+                        <h3 class="text-xl font-bold mb-4 text-slate-100">Request Handling</h3>
+                        <p class="text-gray-300 text-sm mb-4">
+                            Full HTTP/1.1 parsing and routing
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li>✓ Header parsing</li>
+                            <li>✓ Request routing</li>
+                            <li>✓ Response generation</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 200ms;">
+                        <h3 class="text-xl font-bold mb-4 text-slate-100">CGI Execution</h3>
+                        <p class="text-gray-300 text-sm mb-4">
+                            Dynamic content execution
+                        </p>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li>✓ Process spawning</li>
+                            <li>✓ Environment setup</li>
+                            <li>✓ Output streaming</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team -->
+        <section id="team" class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-16 gradient-text">Development Team</h2>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-card text-center reveal border-l-4 border-l-amber-400">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-4 border-amber-400 shadow-lg shadow-amber-400/40 bg-gradient-to-br from-amber-400/20 to-amber-600/20 flex items-center justify-center">
+                            <span class="text-5xl"><img src="https://cdn.intra.42.fr/users/3ebf7c9617c837ff49231fb3f00500e2/yhajji.jpg" alt="Developer 1" class="w-full h-full object-cover" /></span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Student Developer</h3>
+                        <p class="text-amber-300 font-mono text-sm mb-4 bg-amber-400/15 px-3 py-1 rounded inline-block">Response & Request Handling</p>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            Built the response generation pipeline and Implemented HTTP request parsing and input validation .
+                        </p>
+                    </div>
+
+                    <div class="glass-card text-center reveal border-l-4 border-l-purple-500" style="animation-delay: 100ms;">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-4 border-purple-500 shadow-lg shadow-purple-500/40 bg-gradient-to-br from-purple-500/20 to-purple-700/20 flex items-center justify-center">
+                            <span class="text-5xl"><img src="https://cdn.intra.42.fr/users/e540aad6297ec9797d3e6a5a8a6a4f7c/hrami.jpg" alt="Developer 1" class="w-full h-full object-cover" /></span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Student Developer</h3>
+                        <p class="text-purple-300 font-mono text-sm mb-4 bg-purple-500/15 px-3 py-1 rounded inline-block"> Core Server</p>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            Engineered the core server logic.
+                        </p>
+                    </div>
+
+                    <div class="glass-card text-center reveal border-l-4 border-l-rose-500" style="animation-delay: 200ms;">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-4 border-rose-500 shadow-lg shadow-rose-500/40 bg-gradient-to-br from-rose-500/20 to-rose-700/20 flex items-center justify-center">
+                            <span class="text-5xl"><img src="https://cdn.intra.42.fr/users/0ecc36cd489cec96b7b790f71537b026/abouabba.jpg" alt="Developer 1" class="w-full h-full object-cover" /></span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Student Developer</h3>
+                        <p class="text-rose-300 font-mono text-sm mb-4 bg-rose-500/15 px-3 py-1 rounded inline-block">CGI & Config</p>
+                        <p class="text-gray-300 text-sm leading-relaxed">
+                            handled configuration file parsing and CGI integration system.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Demo Section -->
+        <section class="section px-6 border-t border-slate-700/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-5xl lg:text-6xl font-black mb-16 gradient-text">Live Demo & Video</h2>
+
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <h3 class="text-3xl font-bold mb-6 text-slate-100">Watch Webserv in Action</h3>
+                        <p class="text-gray-300 mb-6 leading-relaxed">
+                            See how Webserv handles concurrent requests, CGI execution, and dynamic content generation in real-time. This demo showcases the server's ability to process multiple simultaneous HTTP requests efficiently.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="text-cyan-400 font-bold">▶</span>
+                                <span class="text-gray-300"><strong>Concurrent Connections:</strong> Watch 50+ simultaneous GET requests being processed</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-orange-400 font-bold">▶</span>
+                                <span class="text-gray-300"><strong>CGI Execution:</strong> Real-time PHP script execution with dynamic responses</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-pink-400 font-bold">▶</span>
+                                <span class="text-gray-300"><strong>File Upload:</strong> Multipart form data handling with streaming</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-green-400 font-bold">▶</span>
+                                <span class="text-gray-300"><strong>Error Handling:</strong> Proper HTTP error responses and status codes</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card reveal" style="animation-delay: 200ms;">
+                        <div class="glass-card reveal" style="animation-delay: 200ms;">
+                            <button id="playDemoBtn" class="btn-primary w-full bg-indigo-600 hover:bg-indigo-700 mb-4 flex items-center justify-center gap-2 py-3 transition-all duration-300 transform hover:scale-[1.02]">
+                                <span>▶️ Run Server Demo Video</span>
+                            </button>
+
+                            <div class="aspect-video bg-slate-900/50 rounded-lg mb-6 flex items-center justify-center border border-slate-700">
+                                <video id="demoVideo" class="w-full h-full rounded-lg" controls poster="https://via.placeholder.com/800x450/1e293b/6366f1?text=Webserv+Demo">
+                                    <source src="" type="video/mp4">
+                                    <!-- <p class="text-gray-400 text-center p-6">
+                                        Your browser does not support the video tag.
+                                    </p> -->
+                                </video>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="bg-slate-800/50 rounded p-4">
+                                    <div class="text-sm font-bold text-cyan-400 mb-1">Server Performance</div>
+                                    <div class="flex justify-between text-xs text-gray-400">
+                                        <span>Throughput: 10K req/s</span>
+                                        <span>Latency: &lt;10ms</span>
+                                        <span>Memory: ~5MB</span>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-800/50 rounded p-4">
+                                    <div class="text-sm font-bold text-orange-400 mb-2">Demo Highlights</div>
+                                    <div class="text-xs text-gray-400 space-y-1">
+                                        <p>✓ Non-blocking event loop processing</p>
+                                        <p>✓ Multiple concurrent requests handled seamlessly</p>
+                                        <p>✓ CGI scripts executed with proper environment</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Tutorial Section -->
+                <div class="grid md:grid-cols-3 gap-8 mt-16">
+                    <div class="glass-card text-center reveal">
+                        <div class="text-5xl mb-4">🎯</div>
+                        <h3 class="text-xl font-bold mb-3">Setup Tutorial</h3>
+                        <p class="text-gray-300 text-sm mb-4">Learn how to compile and configure Webserv in 5 minutes</p>
+                        <button class="btn-primary text-xs w-full">Watch Setup</button>
+                    </div>
+
+                    <div class="glass-card text-center reveal" style="animation-delay: 100ms;">
+                        <div class="text-5xl mb-4">🧪</div>
+                        <h3 class="text-xl font-bold mb-3">Testing Guide</h3>
+                        <p class="text-gray-300 text-sm mb-4">Complete guide to testing all HTTP methods and features</p>
+                        <button class="btn-primary text-xs w-full">Watch Testing</button>
+                    </div>
+
+                    <div class="glass-card text-center reveal" style="animation-delay: 200ms;">
+                        <div class="text-5xl mb-4">📊</div>
+                        <h3 class="text-xl font-bold mb-3">Performance Demo</h3>
+                        <p class="text-gray-300 text-sm mb-4">Stress testing and performance benchmarks and Watch Performance </p>
+                        <button class="btn-primary text-xs w-full">Watch Performance</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer class="border-t border-slate-700/50 py-12 px-6">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-gray-400 text-sm">
+                    Webserv © 2026 | Built with C++98 at 1337 School
+                </p>
+                <div class="flex gap-6 justify-center mt-6">
+                    <a href="#" class="text-gray-400 hover:text-primary transition text-sm">GitHub</a>
+                    <a href="#" class="text-gray-400 hover:text-primary transition text-sm">Documentation</a>
+                    <a href="#" class="text-gray-400 hover:text-primary transition text-sm">Issues</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-indicator" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <script>
+        // Scroll reveal animations
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealOnScroll = () => {
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Tab switching
+        // function switchTab(tab) {
+        //     document.querySelectorAll('.test-content').forEach(el => el.classList.remove('active'));
+        //     document.querySelectorAll('.test-tab').forEach(el => el.classList.remove('active'));
+            
+        //     document.getElementById(tab).classList.add('active');
+        //     event.target.closest('.test-tab').classList.add('active');
+        // }
+        function switchTab(event, tabId) {
+            // 1. Prevent default behavior
+            if (event) event.preventDefault();
+
+            // 2. Hide all content sections
+            document.querySelectorAll('.test-content').forEach(el => {
+                el.classList.remove('active');
+                el.style.display = 'none'; // Force hide
+            });
+
+            // 3. Deactivate all tab buttons
+            document.querySelectorAll('.test-tab').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            
+            const selectedContent = document.getElementById(tabId);
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+                selectedContent.style.display = 'block'; 
+            }
+            if (event) {
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        // Request history
+        let requestHistory = [];
+
+        function addToHistory(method, url, status, response) {
+            const time = new Date().toLocaleTimeString();
+            requestHistory.unshift({ time, method, url, status, response: response.substring(0, 80) });
+            
+            if (requestHistory.length > 10) {
+                requestHistory.pop();
+            }
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('requestHistory');
+            
+            if (requestHistory.length === 0) {
+                historyContainer.innerHTML = '<p class="text-gray-400 text-center py-8">No requests yet. Start testing to see history.</p>';
+                return;
+            }
+
+            historyContainer.innerHTML = requestHistory.map(req => {
+                let methodColor = 'method-get';
+                if (req.method === 'POST') methodColor = 'method-post';
+                if (req.method === 'DELETE') methodColor = 'method-delete';
+
+                let statusClass = 'status-success';
+                if (req.status === 'ERROR') statusClass = 'status-error';
+                else if (req.status >= 400) statusClass = 'status-error';
+                else if (req.status >= 300) statusClass = 'status-info';
+
+                return `
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-lg p-3 text-xs mono">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="flex items-center gap-2">
+                                <span class="method-badge ${methodColor}">${req.method}</span>
+                                <span class="text-gray-400">${req.time}</span>
+                            </span>
+                            <span class="status-badge ${statusClass}">${req.status}</span>
+                        </div>
+                        <div class="text-gray-400 break-all">${req.url}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        
+
+        document.getElementById('getBtn').addEventListener('click', () => {
+            const baseUrl = document.getElementById('baseUrl').value; 
+            const param = document.getElementById('getParam').value; 
+            
+            // Clean URL construction
+            const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+            const cleanParam = param.startsWith('/') ? param : '/' + param;
+            const url = `${cleanBase}/cgi-bin${cleanParam}`;
+
+            const btn = document.getElementById('getBtn');
+            const frame = document.getElementById('responseFrame');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Loading...';
+
+            // Set the source of the iframe
+            // This will work with HTTP/1.0 and NO CORS headers!
+            frame.src = url;
+
+            // We can't "read" the data for the history, but we can see it in the UI
+            frame.onload = () => {
+                btn.disabled = false;
+                btn.textContent = '🚀 Send GET Request';
+                addToHistory('GET', url, '200 (Observed)', 'View in Frame');
+            };
+
+            frame.onerror = () => {
+                btn.disabled = false;
+                btn.textContent = '🚀 Send GET Request';
+                alert("Server connection failed");
+            };
+        });
+
+
+        document.getElementById('getImagesBtn').addEventListener('click', async () => {
+            const baseUrl = document.getElementById('baseUrl').value;
+            const imageEndpoint = document.getElementById('imageEndpoint').value;
+            const gallery = document.getElementById('imageGallery');
+            const btn = document.getElementById('getImagesBtn');
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Fetching Images...';
+            gallery.innerHTML = '';
+            
+            let successCount = 0;
+            let errorCount = 0;
+            let totalCount = 0;
+
+            // Use an array to track completion of all 10 images
+            const imagePromises = [];
+
+            for (let i = 0; i < 10; i++) {
+                // const uniqueUrl = `${baseUrl}${imageEndpoint}`;
+                const uniqueUrl =
+                    `${baseUrl}${imageEndpoint}?cacheBust=${Date.now()}-${i}`;
+                
+                const promise = new Promise((resolve) => {
+                    const container = document.createElement('div');
+                    container.className = 'relative aspect-square';
+
+                    const img = document.createElement('img');
+                    img.className = 'w-full h-auto rounded-lg shadow-lg object-cover aspect-square hover:scale-105 transition-transform hidden';
+                    img.src = uniqueUrl;
+
+                    img.onload = () => {
+                        successCount++;
+                        totalCount++;
+                        img.classList.remove('hidden');
+                        updateCounters(successCount, errorCount, totalCount);
+                        resolve();
+                    };
+
+                    img.onerror = () => {
+                        errorCount++;
+                        totalCount++;
+                        const errorBox = document.createElement('div');
+                        errorBox.className = 'w-full h-full rounded-lg shadow-lg bg-red-900/30 flex items-center justify-center aspect-square border-2 border-red-500';
+                        errorBox.innerHTML = '<span class="text-red-400 font-bold text-sm">ERR</span>';
+                        container.appendChild(errorBox);
+                        updateCounters(successCount, errorCount, totalCount);
+                        resolve(); // Resolve anyway to finish Promise.all
+                    };
+
+                    container.appendChild(img);
+                    gallery.appendChild(container);
+                });
+                imagePromises.push(promise);
+            }
+
+            await Promise.all(imagePromises);
+
+            // Final UI cleanup
+            btn.disabled = false;
+            btn.textContent = '📸 Fetch 10 Images';
+            
+            // Add summary to history
+            addToHistory('GET', `${baseUrl}${imageEndpoint} (x10)`, 
+                        successCount === 10 ? 200 : 'MIXED', 
+                        `${successCount} images loaded`);
+        });
+
+        function updateCounters(s, e, t) {
+            document.getElementById('successCount').textContent = s;
+            document.getElementById('errorCount').textContent = e;
+            document.getElementById('totalCount').textContent = t;
+        }
+
+        // POST Request Handler
+        // document.getElementById('postBtn').addEventListener('click', () => {
+        //     const baseUrl = document.getElementById('baseUrl').value;
+        //     const apiPath = document.getElementById('apiPath').value;
+        //     const fileName = document.getElementById('postFilename').value;
+        //     const content = document.getElementById('postBody').value;
+            
+        //     // Ensure no double slashes and clean path
+        //     const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+        //     const cleanPath = apiPath.startsWith('/') ? apiPath : '/' + apiPath;
+            
+        //     // If your server creates the file based on the URL name:
+        //     const url = `/uploades/${fileName}`;
+            
+        //     const btn = document.getElementById('postBtn');
+        //     const bridgeForm = document.getElementById('postBridgeForm');
+        //     const bridgeContent = document.getElementById('bridgeContent'); // Only send the content
+        //     const frame = document.getElementById('responseFrame1');
+
+        //     if (!fileName) {
+        //         alert("Please enter a filename!");
+        //         return;
+        //     }
+
+        //     btn.disabled = true;
+        //     btn.textContent = '⏳ Creating File...';
+
+        //     // 1. Set the destination
+        //     bridgeForm.action = url;
+            
+        //     // 2. IMPORTANT: If your server expects RAW text, 
+        //     // we should only have ONE input in the form.
+        //     bridgeContent.value = content;
+
+        //     // 3. Submit!
+        //     bridgeForm.submit();
+
+        //     frame.onload = () => {
+        //         btn.disabled = false;
+        //         btn.textContent = '📤 Create & Save File';
+        //         addToHistory('POST', url, 'SENT', `Created: ${fileName}`);
+        //     };
+        //     });
+
+        // document.getElementById('postBtn').addEventListener('click', async () => {
+
+        //     const fileName = document.getElementById('postFilename').value;
+        //     const content = document.getElementById('postBody').value;
+            
+
+        //     const url = `/uploades/${fileName}`;
+        //     bridgeForm = document.getElementById('postBridgeForm')
+        //     const btn = document.getElementById('postBtn');
+            
+        //     btn.disabled = true;
+        //     btn.textContent = '⏳ Creating File...';
+
+        //     try {
+
+        //         const response = await fetch(url, {
+        //             method: "POST",
+        //             headers: {
+        //                 "Content-Type": "text/plain"
+        //             },
+        //             body: content
+        //         });
+        //         bridgeForm.action = url
+        //         bridgeForm.submit();
+
+        //         addToHistory('POST', url, response.status, `Created: ${fileName}`);
+
+        //     } catch (err) {
+        //         console.error(err);
+        //     }
+
+        //     btn.disabled = false;
+        //     btn.textContent = '📤 Create & Save File';
+        // });
+        document.getElementById('postBtn').addEventListener('click', async () => {
+            const fileName = document.getElementById('postFilename').value;
+            const content = document.getElementById('postBody').value;
+            const url = `/uploades/${fileName}`;
+            const btn = document.getElementById('postBtn');
+            
+            btn.disabled = true;
+            bridgeForm = document.getElementById('postBridgeForm');
+            btn.textContent = '⏳ Creating File...';
+
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain"
+                    },
+                    body: content // Sends raw text without "text=" prefix
+                });
+                // bridgeForm.action = url
+                // bridgeForm.submit();
+                if (response.ok) {
+                    addToHistory('POST', url, response.status, `Created: ${fileName}`);
+                    // If you need to redirect the user after success, do it here:
+                    // window.location.href = url; 
+                }
+
+            } catch (err) {
+                console.error("Upload failed:", err);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📤 Create & Save File';
+            }
+        });
+            // DELETE Request Handler
+            document.getElementById('deleteBtn').addEventListener('click', () => {
+                const baseUrl = document.getElementById('baseUrl').value;
+                const folder = document.getElementById('deleteFolder').value;
+                const fileName = document.getElementById('deleteId').value;
+                
+                const cgiUrl = `${baseUrl}/cgi-bin/delete.py`; 
+
+                const btn = document.getElementById('deleteBtn');
+                const bridgeForm = document.getElementById('deleteBridgeForm');
+                const bridgeFile = document.getElementById('bridgeDelFile');
+                const bridgeFolder = document.getElementById('bridgeDelFolder');
+                const frame = document.getElementById('responseFrame2');
+
+                if (!fileName) {
+                    alert("Please enter a filename!");
+                    return;
+                }
+
+                btn.textContent = '⏳ Requesting Server Delete...';
+
+                bridgeForm.action = cgiUrl;
+                bridgeFile.value = fileName;
+                bridgeFolder.value = folder;
+
+                bridgeForm.submit();
+
+                frame.onload = () => {
+                    btn.textContent = '🗑️ Confirm Delete';
+                    addToHistory('CGI-BRIDGE', fileName, 'SENT', 'Check Frame');
+                };
+            });
+        
+            const imageInput = document.getElementById('imageInput');
+                const preview = document.getElementById('imagePreview');
+                const previewImg = document.getElementById('previewImg');
+
+                imageInput.addEventListener('change', () => {
+
+                    const file = imageInput.files[0];
+
+                    if (!file)
+                        return;
+
+                    preview.classList.remove('hidden');
+
+                    previewImg.src = URL.createObjectURL(file);
+            });
+
+        document.getElementById('playDemoBtn').addEventListener('click', function() {
+            const baseUrl = document.getElementById('baseUrl').value; 
+            const videoElement = document.getElementById('demoVideo');
+            const sourceElement = videoElement.querySelector('source');
+
+            const videoFile = "video.mp4"; 
+            const fullUrl = `${baseUrl}/${videoFile}`;
+
+            sourceElement.src = fullUrl;
+
+
+            videoElement.load();
+
+            // 3. Play the video
+            videoElement.play()
+                .then(() => {
+                    // Log it to your dashboard's history if you have that function
+                    if (typeof addToHistory === "function") {
+                        addToHistory('GET', videoFile, 'STREAMING', 'Video Player');
+                    }
+                })
+                .catch(err => {
+                    console.error("Video Error:", err);
+                    alert("Check your server: Is 'demo.mp4' in the root directory?");
+                });
+        });
+           
+
+        // Clear history
+        document.getElementById('clearHistory').addEventListener('click', () => {
+            requestHistory = [];
+            updateHistoryDisplay();
+        });
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
